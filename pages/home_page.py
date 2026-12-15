@@ -29,6 +29,7 @@ class HomePage(BasePage):
         # Next-page control. PROD: <button data-test="pagination-next">. BUGGY: <li class="pagination-next"><a>
         # without data-test. Test id first, CSS as fallback: same page object on both environments.
         self.pagination_next = page.get_by_test_id("pagination-next").or_(page.locator(".pagination-next a"))
+        self.footer_github = page.get_by_role("link", name=re.compile(r"^GitHub"))
 
     def open(self):
         """Return only after the first product list has arrived.
@@ -73,3 +74,17 @@ class HomePage(BasePage):
         with self.page.expect_response(lambda r: PRODUCT_LIST.search(r.url) is not None):
             self.page.get_by_label(category_name).check()
         return self
+    
+    def lower_max_price(self, presses: int) -> list[str]:
+      """Press PageDown on the right slider handle (each press = 20 dollars)."""
+      self.price_slider_max.focus()
+      for _ in range(presses):
+          with self.page.expect_response(lambda r: PRODUCT_LIST.search(r.url) is not None) as last:
+              self.page.keyboard.press("PageDown")
+      return [p["name"] for p in last.value.json()["data"]]
+
+    def open_github_in_new_tab(self):
+      """Click the GitHub link in the footer and return the new tab."""
+      with self.page.context.expect_page() as new_tab:
+          self.footer_github.click()
+      return new_tab.value
