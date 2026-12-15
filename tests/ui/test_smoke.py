@@ -5,9 +5,10 @@ from pages.home_page import HomePage
 from pages.login_page import LoginPage
 from pages.contact_page import ContactPage
 
+pytestmark = [pytest.mark.ui, pytest.mark.smoke]
 
-@pytest.mark.smoke
-def test_search_pliers(page: Page):
+
+def test_search_pliers_shows_matching_products(page: Page):
     """
     Mục tiêu: Kiểm tra chức năng tìm kiếm sản phẩm theo từ khóa.
     Điều kiện: Người dùng đang ở trang chủ Toolshop.
@@ -24,8 +25,7 @@ def test_search_pliers(page: Page):
         assert "pliers" in title.lower()
 
 
-@pytest.mark.smoke
-def test_add_claw_hammer_to_cart(page: Page):
+def test_product_add_claw_hammer_updates_cart_badge(page: Page):
     """
     Mục tiêu: Kiểm tra thêm sản phẩm vào giỏ hàng với số lượng cụ thể.
     Điều kiện: Sản phẩm 'Claw Hammer' hiển thị trên trang chủ.
@@ -39,8 +39,7 @@ def test_add_claw_hammer_to_cart(page: Page):
     expect(product.cart_quantity).to_have_text("3")
 
 
-@pytest.mark.smoke
-def test_login_invalid_account(page: Page):
+def test_login_invalid_account_shows_error_message(page: Page):
     """
     Mục tiêu: Kiểm tra hệ thống từ chối đăng nhập bằng tài khoản không tồn tại.
     Điều kiện: Nhập email chưa đăng ký để tránh làm khóa tài khoản mẫu của lớp.
@@ -54,8 +53,7 @@ def test_login_invalid_account(page: Page):
     expect(page).to_have_url(re.compile(r".*/auth/login$"))
 
 
-@pytest.mark.smoke
-def test_contact_form_empty_submit(page: Page):
+def test_contact_empty_form_shows_required_errors(page: Page):
     """
     Mục tiêu: Kiểm tra validation khi gửi biểu mẫu liên hệ để trống.
     Điều kiện: Người dùng mở trang Contact và không nhập dữ liệu vào các trường.
